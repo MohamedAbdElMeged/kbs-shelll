@@ -1,0 +1,68 @@
+<%# locals: rule, problem_type %>
+<% rule.conditions.build if rule.conditions.reject(&:marked_for_destruction?).empty? %>
+<% rule.conclusions.build if rule.conclusions.reject(&:marked_for_destruction?).empty? %>
+<%= form_with(model: (rule.persisted? ? rule : [problem_type, rule]), class: "space-y-4",
+              data: { controller: "rule-preview", action: "input->rule-preview#update change->rule-preview#update nested-form:changed->rule-preview#update" }) do |form| %>
+  <% own_errors = rule.errors.reject { |e| e.attribute.to_s.include?(".") } %>
+  <% if own_errors.any? || rule.errors.any? %>
+    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">
+      <p class="font-medium">تعذّر الحفظ، يرجى تصحيح ما يلي:</p>
+      <ul class="mt-1 list-disc ps-5 text-sm">
+        <% own_errors.each do |error| %><li><%= error.full_message %></li><% end %>
+        <% if rule.errors.count > own_errors.size %><li>توجد أخطاء في بعض الشروط أو النتائج (مظلّلة باللون الأحمر أدناه).</li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <datalist id="kb-terms"><% term_suggestions(problem_type).each do |t| %><option value="<%= t %>"><% end %></datalist>
+
+  <section class="card space-y-4">
+    <h2>بيانات القاعدة</h2>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div><%= form.label :code %><%= form.text_field :code, class: "ltr font-mono", placeholder: "R10", autofocus: true %></div>
+      <div class="sm:col-span-2">
+        <%= form.label :status %>
+        <%= form.select :status, status_options %>
+        <p class="mt-1 text-xs text-slate-500">المسودة لا يستخدمها المحرك حتى تُعتمد.</p>
+      </div>
+    </div>
+    <div><%= form.label :description %><%= form.textarea :description, rows: 3, placeholder: "لماذا توجد هذه القاعدة؟ يظهر هذا النص للمستخدم في شرح «لماذا تسألني؟ (Why)»." %></div>
+    <p class="text-xs text-slate-500">المصدر: <%= source_label(rule.source || "manual") %></p>
+  </section>
+
+  <section class="card" data-controller="nested-form">
+    <div class="mb-3 flex items-center justify-between">
+      <div><h2>الشروط (IF)</h2><p class="text-xs text-slate-500">يجب تحقق كل الشروط معاً (و / AND).</p></div>
+      <button type="button" class="btn-ghost btn-sm" data-action="nested-form#add">+ إضافة شرط</button>
+    </div>
+    <div class="space-y-3" data-nested-form-target="container">
+      <%= form.fields_for :conditions do |cf| %><%= render "rules/condition_fields", f: cf, problem_type: problem_type %><% end %>
+    </div>
+    <template data-nested-form-target="template">
+      <%= form.fields_for :conditions, Condition.new, child_index: "NEW_RECORD" do |cf| %><%= render "rules/condition_fields", f: cf, problem_type: problem_type %><% end %>
+    </template>
+  </section>
+
+  <section class="card" data-controller="nested-form">
+    <div class="mb-3 flex items-center justify-between">
+      <div><h2>النتائج (THEN)</h2><p class="text-xs text-slate-500">تشخيص، إجراء مقترح، تعيين قيمة لحقل مُستنتَج (للتسلسل بين القواعد)، أو سؤال المستخدم.</p></div>
+      <button type="button" class="btn-ghost btn-sm" data-action="nested-form#add">+ إضافة نتيجة</button>
+    </div>
+    <div class="space-y-3" data-nested-form-target="container">
+      <%= form.fields_for :conclusions do |cf| %><%= render "rules/conclusion_fields", f: cf, problem_type: problem_type %><% end %>
+    </div>
+    <template data-nested-form-target="template">
+      <%= form.fields_for :conclusions, Conclusion.new, child_index: "NEW_RECORD" do |cf| %><%= render "rules/conclusion_fields", f: cf, problem_type: problem_type %><% end %>
+    </template>
+  </section>
+
+  <section class="card border-accent-200 bg-accent-50">
+    <h2 class="mb-2 text-accent-800">معاينة القاعدة</h2>
+    <p class="whitespace-pre-line leading-8 text-slate-800" data-rule-preview-target="output"></p>
+  </section>
+
+  <div class="flex gap-3">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "إلغاء", problem_type, class: "btn-ghost" %>
+  </div>
+<% end %>

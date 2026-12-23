@@ -1,0 +1,40 @@
+<% content_for :title, "مستندات المعرفة" %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@organization.name, @organization], ["المستندات", nil]] %>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1>مستندات المعرفة</h1>
+  <%= link_to "رفع مستند معرفة", new_organization_document_path(@organization), class: "btn-primary" %>
+</div>
+
+<% if @documents.any? %>
+  <div class="space-y-3">
+    <% @documents.each do |doc| %>
+      <section class="card <%= 'border-red-200' if doc.status == 'failed' %>" id="<%= dom_id doc %>">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium"><%= doc.filename %></span>
+            <%= document_status_badge(doc.status) %>
+            <span class="text-xs text-slate-500"><%= l doc.created_at, format: :short %></span>
+          </div>
+          <% if doc.file.attached? %><%= link_to "تنزيل الأصل", download_document_path(doc), class: "btn-ghost btn-sm" %><% end %>
+        </div>
+        <% if doc.summary.present? %>
+          <% s = doc.summary %>
+          <p class="mt-2 text-sm text-slate-700">
+            <%= s["problem_types"] %> أنواع مشاكل جديدة · <%= s["fields"] %> حقول · <%= s["facts"] %> حقائق · <%= s["rules"] %> قواعد
+            <% if s["facts_skipped"].to_i > 0 %>· <%= s["facts_skipped"] %> حقائق مكررة تم تجاهلها<% end %>
+          </p>
+          <% if s["warnings"].present? %>
+            <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-amber-800"><% s["warnings"].each do |w| %><li><%= w %></li><% end %></ul>
+          <% end %>
+        <% end %>
+        <% if doc.errors_list.present? %>
+          <p class="mt-2 text-sm font-medium text-red-800">لم يُحفظ شيء بسبب الأخطاء التالية:</p>
+          <ul class="mt-1 list-disc space-y-1 ps-5 text-sm text-red-800"><% doc.errors_list.each do |e| %><li><%= e %></li><% end %></ul>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-slate-500">لم يُرفع أي مستند بعد.</p>
+<% end %>

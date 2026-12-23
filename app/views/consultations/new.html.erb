@@ -1,0 +1,48 @@
+<% content_for :title, "استشارة جديدة" %>
+
+<% if @problem_type.nil? %>
+  <div class="mb-6">
+    <h1>استشارة جديدة</h1>
+    <p class="mt-1 text-slate-500">اختر المؤسسة ثم نوع المشكلة لبدء التشخيص.</p>
+  </div>
+
+  <% if @organizations.empty? %>
+    <div class="card text-slate-600">لا توجد مؤسسات بعد. <%= link_to "إضافة مؤسسة", new_organization_path, class: "text-accent-700 underline" %></div>
+  <% end %>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <% @organizations.each do |org| %>
+      <div class="card flex flex-col">
+        <h2><%= org.name %></h2>
+        <% if org.description.present? %><p class="mt-1 text-sm text-slate-500"><%= org.description %></p><% end %>
+        <p class="mb-2 mt-4 text-xs font-medium text-slate-400">أنواع المشاكل</p>
+        <div class="flex flex-wrap gap-2">
+          <% org.problem_types.each do |pt| %>
+            <%= link_to pt.name, new_consultation_path(problem_type_id: pt.id),
+                  class: "rounded-lg border border-accent-200 bg-accent-50 px-3 py-2 text-sm font-medium text-accent-800 transition-colors hover:bg-accent-100" %>
+          <% end %>
+          <% if org.problem_types.empty? %><span class="text-sm text-slate-500">لا توجد أنواع مشاكل.</span><% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="mx-auto max-w-2xl">
+    <p class="text-sm text-slate-500"><%= @problem_type.organization.name %></p>
+    <h1 class="mb-1"><%= @problem_type.name %></h1>
+    <p class="mb-6 text-sm text-slate-500">أدخل بيانات الحالة. الحقول التي تحمل <span class="text-red-600">*</span> إلزامية.</p>
+
+    <%= form_with url: consultations_path, method: :post, class: "card space-y-5" do %>
+      <%= hidden_field_tag :problem_type_id, @problem_type.id %>
+      <div>
+        <%= label_tag :title, "عنوان الحالة (اختياري)", class: "mb-1 block text-sm font-medium" %>
+        <%= text_field_tag :title, nil, class: "input", placeholder: "مثال: تذكرة سابقة 3" %>
+      </div>
+      <%= render "fields", fields: @problem_type.input_fields, values: {}, missing: [] %>
+      <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+        <%= submit_tag "تشخيص", class: "btn-primary" %>
+        <%= link_to "رجوع", new_consultation_path, class: "btn-ghost" %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

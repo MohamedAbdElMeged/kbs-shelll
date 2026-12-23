@@ -1,0 +1,9 @@
+<%= form_with(model: organization, class: "card space-y-4") do |form| %>
+  <%= render "shared/form_errors", record: organization %>
+  <div><%= form.label :name %><%= form.text_field :name %></div>
+  <div><%= form.label :description %><%= form.textarea :description, rows: 4 %></div>
+  <div class="flex gap-3 border-t border-slate-100 pt-4">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "إلغاء", (organization.persisted? ? organization : organizations_path), class: "btn-ghost" %>
+  </div>
+<% end %>

@@ -1,0 +1,67 @@
+<% content_for :title, "التحقق" %>
+<% o = @metrics.overall %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@organization.name, @organization], ["التحقق", nil]] %>
+<h1 class="mb-6">التحقق من قاعدة المعرفة</h1>
+
+<div class="space-y-4">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card"><p class="text-sm text-slate-500">الحالات المقيَّمة (N)</p><p class="text-2xl font-bold"><%= o.total %></p></div>
+    <div class="card"><p class="text-sm text-slate-500">الاعتمادية (Reliability)</p><p class="text-2xl font-bold"><%= percent(o.reliability) %></p></div>
+    <div class="card"><p class="text-sm text-slate-500">التغطية (Coverage)</p><p class="text-2xl font-bold"><%= percent(o.coverage) %></p></div>
+    <div class="card <%= 'border-red-200 bg-red-50' if o.mismatches > 0 %>"><p class="text-sm text-slate-500">عدم المطابقة</p><p class="text-2xl font-bold"><%= o.mismatches %></p></div>
+  </div>
+
+  <p class="rounded-lg bg-slate-50 p-4 text-sm leading-7 text-slate-600">
+    التحقق (Validation) يقارن أداء النظام بأداء الخبير. الاعتمادية (Reliability) نسبة الاستنتاجات الصحيحة من الحالات التي خرج النظام فيها باستنتاج.
+    التغطية نسبة الحالات التي وجد لها النظام استنتاجًا، والحالات بلا استنتاج (<%= o.gaps %>) فجوات في المعرفة تحتاج قواعد جديدة.
+  </p>
+
+  <% if @metrics.cases.empty? %>
+    <div class="card text-slate-500">لا توجد حالات مقيَّمة بعد. افتح نتيجة أي استشارة وسجّل تقييم الخبير.</div>
+  <% else %>
+    <section class="card">
+      <h2 class="mb-3">حسب نوع المشكلة</h2>
+      <div class="overflow-x-auto rounded-md border border-slate-200"><table class="w-full text-sm">
+        <thead class="bg-slate-50 text-slate-500"><tr>
+          <% %w[نوع\ المشكلة الحالات الاعتمادية التغطية عدم\ المطابقة فجوات].each do |h| %><th class="px-3 py-2 text-start font-medium"><%= h %></th><% end %>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @metrics.by_problem_type.each do |pt, s| %>
+            <tr><td class="px-3 py-2"><%= link_to pt.name, pt, class: "hover:underline" %></td><td class="px-3 py-2"><%= s.total %></td>
+              <td class="px-3 py-2"><%= percent(s.reliability) %></td><td class="px-3 py-2"><%= percent(s.coverage) %></td>
+              <td class="px-3 py-2"><%= s.mismatches %></td><td class="px-3 py-2"><%= s.gaps %></td></tr>
+          <% end %>
+        </tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2 class="mb-3">القواعد المشاركة في حالات عدم المطابقة</h2>
+      <% if @metrics.mismatch_rules.any? %>
+        <ul class="space-y-2 text-sm">
+          <% @metrics.mismatch_rules.each do |code, n, _| %>
+            <li><span class="code"><%= code %></span> <span class="text-slate-600">أُطلقت في <%= n %> حالة غير مطابقة، تحتاج إلى مراجعة.</span></li>
+          <% end %>
+        </ul>
+      <% else %><p class="text-slate-500">لا توجد حالات عدم مطابقة.</p><% end %>
+    </section>
+
+    <section class="card">
+      <h2 class="mb-3">الحالات المقيَّمة</h2>
+      <div class="overflow-x-auto rounded-md border border-slate-200"><table class="w-full text-sm">
+        <thead class="bg-slate-50 text-slate-500"><tr>
+          <% %w[الحالة نوع\ المشكلة نتيجة\ النظام التقييم قرار\ الخبير].each do |h| %><th class="px-3 py-2 text-start font-medium"><%= h %></th><% end %>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @metrics.cases.each do |c| %>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2"><%= link_to (c.title.presence || "استشارة ##{c.id}"), c, class: "font-medium text-accent-700 hover:underline" %></td>
+              <td class="px-3 py-2"><%= c.problem_type.name %></td>
+              <td class="px-3 py-2"><% if c.fired_rule_codes.any? %><% c.fired_rule_codes.each do |code| %><span class="code me-1"><%= code %></span><% end %><% else %><span class="text-slate-500">لا يوجد استنتاج</span><% end %></td>
+              <td class="px-3 py-2"><%= verdict_badge(c.expert_verdict) %></td>
+              <td class="px-3 py-2"><%= c.expert_decision.presence || "—" %></td>
+            </tr>
+          <% end %>
+        </tbody></table></div>
+    </section>
+  <% end %>
+</div>

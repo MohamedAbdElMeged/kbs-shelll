@@ -1,0 +1,3 @@
+<% content_for :title, "تعديل الحقيقة" %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@organization.name, organization_path(@organization)], ["تعديل الحقيقة", nil]] %>
+<div class="mx-auto max-w-2xl"><h1 class="mb-6">تعديل الحقيقة</h1><%= render "form", fact: @fact, organization: @organization %></div>

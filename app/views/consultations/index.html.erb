@@ -1,0 +1,49 @@
+<% content_for :title, "سجل الاستشارات" %>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1>سجل الاستشارات</h1>
+  <%= link_to "استشارة جديدة", new_consultation_path, class: "btn-primary" %>
+</div>
+
+<div class="mb-4 flex gap-2 text-sm">
+  <% [["الكل", nil], ["تم تقييمها", "evaluated"], ["لم تُقيَّم", "pending"]].each do |label, value| %>
+    <%= link_to label, consultations_path(evaluation: value), class: "rounded-md px-3 py-1.5 font-medium #{@filter == value ? 'bg-accent-100 text-accent-800' : 'text-slate-600 hover:bg-slate-100'}" %>
+  <% end %>
+</div>
+
+<% if @consultations.empty? %>
+  <div class="card text-center text-slate-500">لا توجد استشارات بعد.</div>
+<% else %>
+  <div class="card overflow-x-auto !p-0">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-slate-600">
+        <tr>
+          <th class="p-3 text-start font-medium">#</th>
+          <th class="p-3 text-start font-medium">المؤسسة</th>
+          <th class="p-3 text-start font-medium">نوع المشكلة</th>
+          <th class="p-3 text-start font-medium">الحالة</th>
+          <th class="p-3 text-start font-medium">القواعد المطبّقة</th>
+          <th class="p-3 text-start font-medium">التقييم</th>
+          <th class="p-3 text-start font-medium">الوقت</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% @consultations.each do |c| %>
+          <tr class="hover:bg-slate-50">
+            <td class="p-3"><%= link_to c.id, c, class: "font-semibold text-accent-700 hover:underline" %></td>
+            <td class="p-3"><%= c.problem_type.organization.name %></td>
+            <td class="p-3"><%= c.problem_type.name %></td>
+            <td class="p-3"><%= status_badge(c.status) %></td>
+            <td class="p-3">
+              <% codes = ((c.result || {})["trace"] || []).map { |t| t["rule"] } %>
+              <% codes.each do |code| %><span class="code me-1"><%= code %></span><% end %>
+              <% if codes.empty? %><span class="text-slate-400">—</span><% end %>
+            </td>
+            <td class="p-3"><%= c.evaluated? ? verdict_badge(c.expert_verdict) : tag.span("—", class: "text-slate-400") %></td>
+            <td class="p-3 text-slate-500 ltr text-end"><%= c.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

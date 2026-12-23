@@ -1,0 +1,7 @@
+<%# locals: items = [[label, path_or_nil], ...] %>
+<nav class="mb-3 flex flex-wrap items-center gap-1 text-sm text-slate-500" aria-label="مسار التنقل">
+  <% items.each_with_index do |(label, path), i| %>
+    <% if i > 0 %><span class="text-slate-300">/</span><% end %>
+    <% if path %><%= link_to label, path, class: "hover:text-accent-700" %><% else %><span class="text-slate-700"><%= label %></span><% end %>
+  <% end %>
+</nav>

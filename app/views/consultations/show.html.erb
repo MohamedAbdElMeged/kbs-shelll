@@ -1,0 +1,199 @@
+<% pt = @consultation.problem_type %>
+<% res = @consultation.result || {} %>
+<% values = @consultation.inputs || {} %>
+<% content_for :title, "استشارة ##{@consultation.id}" %>
+
+<div class="mb-6">
+  <p class="text-sm text-slate-500"><%= pt.organization.name %> · استشارة #<%= @consultation.id %></p>
+  <div class="mt-1 flex flex-wrap items-center gap-3">
+    <h1><%= pt.name %></h1>
+    <%= status_badge(@consultation.status) %>
+    <% if @consultation.evaluated? %><%= verdict_badge(@consultation.expert_verdict) %><% end %>
+  </div>
+  <% if @consultation.title.present? %><p class="mt-1 text-slate-600"><%= @consultation.title %></p><% end %>
+</div>
+
+<div class="space-y-4">
+
+<%# ---------- invalid: missing required fields ---------- %>
+<% if @consultation.status == "invalid" %>
+  <section class="card border-red-200">
+    <h2 class="mb-1">بيانات ناقصة</h2>
+    <p class="mb-4 text-slate-600">تنقص الحالةَ حقول إلزامية، لذلك لم يبدأ النظام التشخيص. أكمل الحقول المميّزة أدناه:</p>
+    <%= form_with url: consultation_path(@consultation), method: :patch, class: "space-y-4" do %>
+      <%= render "fields", fields: pt.input_fields, values: values, missing: res["missing_fields"] || [] %>
+      <%= submit_tag "متابعة التشخيص", class: "btn-primary" %>
+    <% end %>
+  </section>
+<% end %>
+
+<%# ---------- awaiting_input: ask the user (stage 2) ---------- %>
+<% if @consultation.status == "awaiting_input" %>
+  <section class="card border-amber-300 bg-amber-50">
+    <h2 class="mb-1 text-amber-900">يحتاج النظام إلى معلومة إضافية لمتابعة الاستدلال</h2>
+    <p class="mb-4 text-sm text-amber-900/80">أجب عن السؤال التالي ليستكمل النظام تطبيق القواعد.</p>
+    <%= form_with url: consultation_path(@consultation), method: :patch, class: "space-y-4" do %>
+      <% res["asks"].each do |ask| %>
+        <% field = pt.fields.find { |f| f.key == ask["field"] } %>
+        <% next unless field %>
+        <div class="rounded-lg border border-amber-200 bg-white p-4 space-y-3">
+          <%= render "fields", fields: [field], values: values, missing: [] %>
+          <details class="text-sm">
+            <summary class="cursor-pointer font-medium text-amber-900">لماذا تسألني؟ (Why)</summary>
+            <p class="mt-2 rounded-md bg-amber-50 p-3 leading-7 text-slate-700">
+              طلبت القاعدة <span class="code"><%= ask["rule"] %></span> هذه القيمة:
+              <%= ask["why"].presence || "لكي يتمكن النظام من متابعة الاستدلال." %>
+            </p>
+          </details>
+        </div>
+      <% end %>
+      <%= submit_tag "متابعة", class: "btn-warning" %>
+    <% end %>
+  </section>
+<% end %>
+
+<%# ---------- diagnoses and actions ---------- %>
+<% if (res["diagnoses"] || []).any? %>
+  <section class="card">
+    <h2 class="section-title">التشخيص</h2>
+    <ul class="space-y-3">
+      <% res["diagnoses"].each do |d| %>
+        <li class="flex items-start gap-3 rounded-lg bg-slate-50 p-3">
+          <span class="code mt-0.5 shrink-0"><%= d["rule"] %></span>
+          <span class="leading-7"><%= d["text"] %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if (res["actions"] || []).any? %>
+  <section class="card">
+    <h2 class="section-title">الإجراءات المقترحة</h2>
+    <ol class="space-y-3">
+      <% res["actions"].each_with_index do |a, i| %>
+        <li class="flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-700 text-sm font-semibold text-white"><%= i + 1 %></span>
+          <span class="pt-0.5 leading-7"><%= a["text"] %> <span class="code ms-1"><%= a["rule"] %></span></span>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>
+
+<%# ---------- no conclusion: knowledge gap ---------- %>
+<% if @consultation.status == "no_conclusion" %>
+  <section class="card">
+    <h2 class="mb-2">لا يوجد استنتاج</h2>
+    <p class="leading-7 text-slate-600">لم تنطبق أي قاعدة على هذه الحالة، أي أنها غير مغطّاة في قاعدة المعرفة. يُرجى تصعيدها إلى الخبير، وبعد حلّها تُضاف قاعدة جديدة تتضمن الحل.</p>
+  </section>
+<% end %>
+
+<%# ---------- expert validation ---------- %>
+<% if @consultation.validatable? %>
+  <% editing = @editing_validation || params[:edit_validation].present? || !@consultation.evaluated? %>
+  <section class="card" id="validation">
+    <h2 class="mb-1">تقييم الخبير (Validation)</h2>
+    <p class="mb-4 text-sm text-slate-500">قارن استنتاج النظام بقرار الخبير الفعلي في هذه الحالة.
+      <% if @consultation.status == "no_conclusion" %>هذه الحالة بلا استنتاج، وستُحتسب فجوة في التغطية.<% end %></p>
+    <% if editing %>
+      <%= form_with model: @consultation, url: evaluate_consultation_path(@consultation), method: :patch, class: "space-y-4" do |f| %>
+        <% if @consultation.errors.any? %><%= render "shared/form_errors", record: @consultation %><% end %>
+        <div class="flex flex-wrap gap-4">
+          <label class="flex items-center gap-2"><%= f.radio_button :expert_verdict, "match", required: true %> مطابق لقرار الخبير</label>
+          <label class="flex items-center gap-2"><%= f.radio_button :expert_verdict, "mismatch", required: true %> غير مطابق</label>
+        </div>
+        <div>
+          <%= f.label :expert_decision, "قرار الخبير الفعلي (مطلوب عند عدم المطابقة أو عدم وجود استنتاج)", class: "mb-1 block text-sm font-medium" %>
+          <%= f.text_area :expert_decision, rows: 2, class: "input" %>
+        </div>
+        <div>
+          <%= f.label :expert_note, "ملاحظة", class: "mb-1 block text-sm font-medium" %>
+          <%= f.text_area :expert_note, rows: 2, class: "input" %>
+        </div>
+        <%= f.submit "حفظ التقييم", class: "btn-primary" %>
+      <% end %>
+    <% else %>
+      <div class="space-y-2">
+        <%= verdict_badge(@consultation.expert_verdict) %>
+        <% if @consultation.expert_decision.present? %><p><span class="text-sm text-slate-500">قرار الخبير:</span> <%= @consultation.expert_decision %></p><% end %>
+        <% if @consultation.expert_note.present? %><p><span class="text-sm text-slate-500">ملاحظة:</span> <%= @consultation.expert_note %></p><% end %>
+        <%= link_to "تعديل", consultation_path(@consultation, edit_validation: 1, anchor: "validation"), class: "btn-ghost btn-sm" %>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<%# ---------- explanation: How ---------- %>
+<% if (res["trace"] || []).any? %>
+  <details class="card" open>
+    <summary class="cursor-pointer text-lg font-semibold text-slate-900">كيف وصلتُ إلى هذه النتيجة؟ (How)</summary>
+    <p class="mt-2 text-sm text-slate-500">القواعد التي انطبقت بالترتيب، وشروط كل قاعدة مقابل القيم الفعلية.</p>
+    <ol class="mt-4 space-y-4">
+      <% res["trace"].each_with_index do |t, i| %>
+        <li class="rounded-lg border border-slate-200 border-s-4 border-s-accent-600 p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-semibold text-slate-500"><%= i + 1 %>.</span>
+            <span>انطبقت القاعدة</span>
+            <span class="code"><%= t["rule"] %></span>
+            <% if t["source"].present? %>
+              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">المصدر: <%= t["source"] == "document" ? "مستند" : "إدخال يدوي" %><% if t["source"] == "document" && (doc = rule_document_name(pt, t["rule"])) %>: <%= doc %><% end %></span>
+            <% end %>
+          </div>
+          <% if t["description"].present? %><p class="mt-2 text-sm leading-7 text-slate-600"><%= t["description"] %></p><% end %>
+          <div class="mt-3 overflow-x-auto rounded-md border border-slate-200">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                  <th class="px-3 py-2 text-start font-medium">الحقل</th>
+                  <th class="px-3 py-2 text-start font-medium">الشرط</th>
+                  <th class="px-3 py-2 text-start font-medium">القيمة الفعلية</th>
+                  <th class="px-3 py-2 text-start font-medium"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <% t["conditions"].each do |c| %>
+                  <tr>
+                    <td class="px-3 py-2"><%= field_label(pt, c["field"]) %></td>
+                    <td class="px-3 py-2"><%= operator_label(c["operator"]) %> <span class="font-medium"><%= c["expected"] %></span></td>
+                    <td class="px-3 py-2"><%= c["actual"].presence || "—" %></td>
+                    <td class="px-3 py-2 text-green-600" title="تحقق الشرط">✓</td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  </details>
+<% end %>
+
+<%# ---------- working memory ---------- %>
+<% memory = res["memory"] || values %>
+<% if memory.any? %>
+  <details class="card">
+    <summary class="cursor-pointer text-lg font-semibold text-slate-900">الذاكرة العاملة (Working Memory)</summary>
+    <div class="mt-3 overflow-x-auto rounded-md border border-slate-200">
+      <table class="w-full text-sm">
+        <tbody class="divide-y divide-slate-100">
+          <% memory.each do |key, value| %>
+            <% derived = pt.fields.find { |f| f.key == key.to_s }&.derived %>
+            <tr class="<%= 'bg-accent-50' if derived %>">
+              <td class="px-3 py-2 text-slate-600"><%= field_label(pt, key) %> <span class="code !bg-transparent text-slate-400"><%= key %></span></td>
+              <td class="px-3 py-2 font-medium"><%= value %></td>
+              <td class="px-3 py-2"><% if derived %><span class="rounded-full bg-accent-100 px-2 py-0.5 text-xs font-medium text-accent-800">استنتجها النظام</span><% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </details>
+<% end %>
+
+<div class="flex flex-wrap gap-3 pt-2">
+  <%= link_to "استشارة جديدة لنفس نوع المشكلة", new_consultation_path(problem_type_id: pt.id), class: "btn-primary" %>
+  <%= link_to "سجل الاستشارات", consultations_path, class: "btn-ghost" %>
+</div>
+
+</div>

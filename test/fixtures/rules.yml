@@ -1,0 +1,12 @@
+r1:
+  problem_type: printer
+  code: R1
+  description: Error status means high severity
+  source: manual
+  status: approved
+r2:
+  problem_type: printer
+  code: R2
+  description: High severity needs a technician
+  source: manual
+  status: approved

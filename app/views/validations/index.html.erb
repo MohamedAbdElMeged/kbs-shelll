@@ -1,0 +1,11 @@
+<% content_for :title, "التحقق" %>
+<h1 class="mb-2">التحقق من قاعدة المعرفة</h1>
+<p class="mb-6 text-slate-500">اختر مؤسسة لعرض مقارنة استنتاجات النظام بقرارات الخبير.</p>
+<div class="grid gap-4 md:grid-cols-2">
+  <% @organizations.each do |org| %>
+    <%= link_to organization_validation_path(org), class: "card block hover:border-accent-300" do %>
+      <h2><%= org.name %></h2>
+    <% end %>
+  <% end %>
+</div>
+<% if @organizations.empty? %><div class="card text-slate-500">لا توجد مؤسسات بعد.</div><% end %>

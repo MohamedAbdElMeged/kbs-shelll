@@ -1,0 +1,119 @@
+---
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر تحميل نسخة العقد
+  title: تذكرة سابقة 1
+  inputs:
+    contract_number: C-1001
+    parties_status: warning
+    financial_status: success
+    terms_status: success
+  expert_verdict: match
+  expert_decision:
+  expert_note:
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر تحميل نسخة العقد
+  title: تذكرة سابقة 2
+  inputs:
+    contract_number: C-1001
+    parties_status: warning
+    financial_status: warning
+    terms_status: success
+  expert_verdict: match
+  expert_decision:
+  expert_note:
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر تحميل نسخة العقد
+  title: تذكرة سابقة 3
+  inputs:
+    contract_number: C-1001
+    parties_status: success
+    financial_status: success
+    terms_status: success
+    button_greyed: 'false'
+  expert_verdict: mismatch
+  expert_decision: الزر معطّل بسبب صلاحيات المستخدم، فتم تصعيد التذكرة لفريق الصلاحيات.
+  expert_note: حالة غير مغطاة بقاعدة تتعلق بالصلاحيات.
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر إضافة منشأة كطرف في العقد
+  title: تذكرة سابقة 4
+  inputs:
+    contract_number: C-1001
+    cr_number: '1010000000'
+    rep_id: '1000000000'
+    entity_name: منشأة تجريبية
+    entity_type: شركة
+    script_result: منتهي
+  expert_verdict: match
+  expert_decision:
+  expert_note:
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر إضافة منشأة كطرف في العقد
+  title: تذكرة سابقة 5
+  inputs:
+    contract_number: C-1001
+    cr_number: '1010000000'
+    rep_id: '1000000000'
+    entity_name: منشأة تجريبية
+    entity_type: وقف
+  expert_verdict: match
+  expert_decision:
+  expert_note:
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر إضافة منشأة كطرف في العقد
+  title: تذكرة سابقة 6
+  inputs:
+    contract_number: C-1001
+    cr_number: '1010000000'
+    rep_id: '1000000000'
+    entity_name: منشأة تجريبية
+    entity_type: شركة
+    script_result: تم التحديث
+  expert_verdict: mismatch
+  expert_decision: تُرفض الإضافة لأن ممثل المنشأة غير مفوّض.
+  expert_note: القاعدة R9 لا تتحقق من تفويض الممثل.
+- organization: منصة العقود الإيجارية - دعم المستوى الثاني
+  problem_type: تعذّر إضافة منشأة كطرف في العقد
+  title: تذكرة سابقة 7
+  inputs:
+    contract_number: C-1001
+    cr_number: '1010000000'
+    rep_id: '1000000000'
+    entity_name: منشأة تجريبية
+    entity_type: منشأة أجنبية
+  expert_verdict: mismatch
+  expert_decision: تصعيد إلى الفريق القانوني لأن نوع المنشأة غير مدعوم.
+  expert_note: نوع المنشأة غير موجود في المعرفة.
+- organization: عمادة القبول والتسجيل - جامعة افتراضية
+  problem_type: تعذّر تسجيل مقرر
+  title: حالة تسجيل 1
+  inputs:
+    student_id: '4401'
+    course_code: CS101
+    student_status: موقوف
+    registration_period: مفتوحة
+  expert_verdict: match
+  expert_decision:
+  expert_note:
+- organization: عمادة القبول والتسجيل - جامعة افتراضية
+  problem_type: تعذّر تسجيل مقرر
+  title: حالة تسجيل 2
+  inputs:
+    student_id: '4402'
+    course_code: CS102
+    student_status: منتظم
+    registration_period: مغلقة
+    financial_hold: 'true'
+  expert_verdict: match
+  expert_decision:
+  expert_note:
+- organization: عمادة القبول والتسجيل - جامعة افتراضية
+  problem_type: تعذّر تسجيل مقرر
+  title: حالة تسجيل 3
+  inputs:
+    student_id: '4403'
+    course_code: CS103
+    student_status: منتظم
+    registration_period: مفتوحة
+  expert_verdict: match
+  expert_decision: لا يوجد سبب ظاهر في البيانات، والمشكلة تقنية في البوابة.
+  expert_note: 'فجوة معرفة: لا توجد قاعدة تغطي الأعطال التقنية.'

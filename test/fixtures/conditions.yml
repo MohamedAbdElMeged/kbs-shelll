@@ -1,0 +1,10 @@
+r1_c1:
+  rule: r1
+  field_key: status
+  operator: eq
+  value: error
+r2_c1:
+  rule: r2
+  field_key: severity
+  operator: eq
+  value: high

@@ -1,0 +1,15 @@
+status:
+  problem_type: printer
+  key: status
+  label: Printer status
+  data_type: select
+  options: "ok\nerror"
+  required: true
+  derived: false
+severity:
+  problem_type: printer
+  key: severity
+  label: Severity
+  data_type: text
+  required: false
+  derived: true

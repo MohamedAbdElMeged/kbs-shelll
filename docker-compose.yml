@@ -1,0 +1,24 @@
+# One command: docker compose up --build   ->   http://localhost:3000
+# Builds a development image, prepares the SQLite database, loads the seed data and starts Rails + Tailwind.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    stdin_open: true   # the Tailwind watcher exits without stdin
+    tty: true
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      PORT: "3000"
+      BINDING: 0.0.0.0
+    command: >
+      sh -c "bin/rails db:prepare &&
+             bin/rails db:seed &&
+             bin/rails tailwindcss:build &&
+             bin/dev"
+    volumes:
+      - kbs_storage:/rails/storage   # SQLite database + uploaded files
+volumes:
+  kbs_storage:

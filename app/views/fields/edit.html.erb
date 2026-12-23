@@ -1,0 +1,3 @@
+<% content_for :title, "تعديل الحقل" %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@problem_type.organization.name, organization_path(@problem_type.organization)], [@problem_type.name, problem_type_path(@problem_type)], ["تعديل الحقل", nil]] %>
+<div class="mx-auto max-w-2xl"><h1 class="mb-6">تعديل الحقل</h1><%= render "form", field: @field, problem_type: @problem_type %></div>

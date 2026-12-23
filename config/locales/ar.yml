@@ -1,0 +1,74 @@
+ar:
+  activerecord:
+    models:
+      organization: مؤسسة
+      problem_type: نوع مشكلة
+      rule: قاعدة
+      fact: حقيقة
+      field: حقل
+      condition: شرط
+      conclusion: نتيجة
+    errors:
+      models:
+        rule:
+          attributes:
+            conditions:
+              empty: يجب إضافة شرط واحد على الأقل
+            conclusions:
+              empty: يجب إضافة نتيجة واحدة على الأقل
+    attributes:
+      field:
+        key: المفتاح (Key)
+        label: التسمية
+        data_type: نوع البيانات
+        options: الخيارات
+        required: إلزامي
+        derived: مُستنتَج
+      condition:
+        field_key: الحقل
+        operator: العامل
+        value: القيمة
+      conclusion:
+        kind: النوع
+        field_key: الحقل
+        value: القيمة
+        text: النص
+      organization:
+        name: اسم المؤسسة
+        description: الوصف
+      problem_type:
+        organization_id: المؤسسة
+        organization: المؤسسة
+        name: الاسم
+        description: الوصف
+      rule:
+        conditions: الشروط
+        conclusions: النتائج
+        problem_type_id: نوع المشكلة
+        problem_type: نوع المشكلة
+        code: رمز القاعدة
+        description: الوصف
+        source: المصدر
+        status: الحالة
+      fact:
+        organization_id: المؤسسة
+        organization: المؤسسة
+        subject: الموضوع (Subject)
+        relation: العلاقة (Relation)
+        object: القيمة (Object)
+        source: المصدر
+        status: الحالة
+  errors:
+    format: "%{attribute}: %{message}"
+    messages:
+      blank: مطلوب
+      required: مطلوب
+      taken: مستخدم من قبل
+      inclusion: قيمة غير صالحة
+      invalid: قيمة غير صالحة
+      invalid_key: يجب أن يبدأ بحرف إنجليزي صغير ويحتوي على حروف صغيرة وأرقام وشرطة سفلية (_) فقط
+  helpers:
+    submit:
+      create: حفظ
+      update: حفظ التعديلات
+      submit: حفظ

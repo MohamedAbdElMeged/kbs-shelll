@@ -1,0 +1,13 @@
+<%# locals: fields, values, missing %>
+<% fields.each do |field| %>
+  <% is_missing = missing.include?(field.key) %>
+  <div class="rounded-lg <%= is_missing ? 'border border-red-300 bg-red-50 p-3' : '' %>">
+    <label for="<%= field.key %>" class="mb-1 flex flex-wrap items-baseline gap-2 font-medium text-slate-800">
+      <span><%= field.label %></span>
+      <% if field.required %><span class="text-red-600" title="حقل إلزامي">*</span><% end %>
+      <span class="code !bg-transparent !px-0 text-slate-400"><%= field.key %></span>
+    </label>
+    <%= field_input(field, values[field.key]) %>
+    <% if is_missing %><p class="mt-1 text-sm text-red-700">هذا الحقل إلزامي.</p><% end %>
+  </div>
+<% end %>

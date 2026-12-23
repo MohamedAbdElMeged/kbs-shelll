@@ -1,0 +1,24 @@
+<%# locals: f (form builder), problem_type %>
+<% groups = field_select_groups(problem_type) %>
+<% key = f.object.field_key %>
+<% if key.present? && groups.values.flatten(1).none? { |o| o[1] == key } %>
+  <% groups = { "غير موجود" => [[ "#{key} (غير موجود)", key, { "data-label" => key } ]] }.merge(groups) %>
+<% end %>
+<div data-nested-row data-conclusion-row data-persisted="<%= f.object.persisted? %>" data-controller="conclusion-row"
+     class="rounded-lg border p-3 <%= f.object.errors.any? ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white' %>">
+  <%= f.hidden_field :_destroy %>
+  <div class="grid items-start gap-3 md:grid-cols-[1fr_2.4fr_auto]">
+    <%= f.select :kind, options_for_select(kind_options, f.object.kind || "diagnosis"), {}, data: { conclusion_row_target: "kind", action: "change->conclusion-row#toggle" } %>
+    <div class="grid gap-3">
+      <div data-conclusion-row-target="part" data-kinds="diagnosis action">
+        <%= f.text_field :text, placeholder: "نص التشخيص أو الإجراء" %>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2" data-conclusion-row-target="part" data-kinds="assert ask">
+        <%= f.select :field_key, grouped_options_for_select(groups, key), { include_blank: "اختر الحقل" } %>
+        <div data-conclusion-row-target="part" data-kinds="assert"><%= f.text_field :value, list: "kb-terms", placeholder: "القيمة المعيّنة" %></div>
+      </div>
+    </div>
+    <button type="button" class="btn-danger" data-action="nested-form#remove" aria-label="حذف النتيجة">حذف</button>
+  </div>
+  <% if f.object.errors.any? %><p class="mt-1 text-sm text-red-700"><%= f.object.errors.full_messages.to_sentence(two_words_connector: "، ", last_word_connector: "، ") %></p><% end %>
+</div>

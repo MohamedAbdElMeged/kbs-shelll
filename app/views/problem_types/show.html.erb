@@ -1,0 +1,61 @@
+<% content_for :title, @problem_type.name %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@organization.name, organization_path(@organization)], [@problem_type.name, nil]] %>
+<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1><%= @problem_type.name %></h1>
+    <% if @problem_type.description.present? %><p class="mt-1 text-slate-600"><%= @problem_type.description %></p><% end %>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "جرّب استشارة", new_consultation_path(problem_type_id: @problem_type.id), class: "btn-primary" %>
+    <%= link_to "تعديل", edit_problem_type_path(@problem_type), class: "btn-ghost" %>
+    <%= delete_button "حذف", @problem_type, confirm: "سيتم حذف الحقول والقواعد والاستشارات التابعة لهذا النوع. هل أنت متأكد؟" %>
+  </div>
+</div>
+
+<div class="space-y-4">
+<section class="card">
+  <div class="mb-3 flex items-center justify-between">
+    <h2>الحقول (Fields)</h2>
+    <%= link_to "حقل جديد", new_problem_type_field_path(@problem_type), class: "btn-primary btn-sm" %>
+  </div>
+  <% if @fields.any? %>
+    <div class="overflow-x-auto rounded-md border border-slate-200">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-slate-500"><tr>
+          <% %w[key label data_type required derived].each do |a| %><th class="px-3 py-2 text-start font-medium"><%= Field.human_attribute_name(a) %></th><% end %><th></th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @fields.each do |f| %>
+            <% used = f.rules_using.size %>
+            <tr>
+              <td class="px-3 py-2"><span class="code"><%= f.key %></span></td>
+              <td class="px-3 py-2"><%= f.label %></td>
+              <td class="px-3 py-2"><%= data_type_label(f.data_type) %></td>
+              <td class="px-3 py-2"><%= f.required ? "نعم" : "—" %></td>
+              <td class="px-3 py-2"><%= f.derived ? "نعم" : "—" %></td>
+              <td class="px-3 py-2"><div class="flex gap-2">
+                <%= link_to "تعديل", edit_field_path(f), class: "btn-ghost btn-sm" %>
+                <%= delete_button "حذف", f, confirm: (used > 0 ? "هذا الحقل مستخدم في #{used} قاعدة (#{f.rules_using.map(&:code).join('، ')}). ستحتاج إلى تعديلها بعد الحذف. هل تريد المتابعة؟" : "هل أنت متأكد من الحذف؟") %>
+              </div></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-slate-500">لا توجد حقول بعد. الحقول تُولّد منها استمارة الاستشارة وتُبنى عليها القواعد.</p>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="mb-3 flex items-center justify-between">
+    <h2>القواعد (Rules)</h2>
+    <%= link_to "قاعدة جديدة", new_problem_type_rule_path(@problem_type), class: "btn-primary btn-sm" %>
+  </div>
+  <% if @rules.any? %>
+    <div class="space-y-3"><% @rules.each do |rule| %><%= render "rules/rule", rule: rule %><% end %></div>
+  <% else %>
+    <p class="text-slate-500">لا توجد قواعد بعد.</p>
+  <% end %>
+</section>
+</div>

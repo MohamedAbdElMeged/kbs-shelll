@@ -1,0 +1,13 @@
+r1_a1:
+  rule: r1
+  kind: assert
+  field_key: severity
+  value: high
+r2_d1:
+  rule: r2
+  kind: diagnosis
+  text: Hardware fault
+r2_a1:
+  rule: r2
+  kind: action
+  text: Send a technician

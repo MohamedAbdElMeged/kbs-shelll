@@ -1,0 +1,25 @@
+<% content_for :title, "رفع مستند معرفة" %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@organization.name, @organization], ["رفع مستند معرفة", nil]] %>
+
+<div class="mx-auto max-w-2xl space-y-4">
+  <h1>رفع مستند معرفة</h1>
+
+  <section class="card space-y-2 text-slate-700">
+    <p class="leading-7">يمكن استكمال قاعدة المعرفة برفع ملف Excel يحتوي الحقول والحقائق والقواعد، بدل إدخالها يدويًا.</p>
+    <p class="leading-7 font-medium text-amber-900">كل ما يُرفع يُحفظ <span class="code">مسودة</span> ولا يستخدمه محرك الاستدلال إلا بعد أن يعتمده الخبير.</p>
+    <p><%= link_to "تنزيل القالب (knowledge_template.xlsx)", "/knowledge_template.xlsx", class: "btn-ghost btn-sm", download: true %></p>
+  </section>
+
+  <section class="card">
+    <%= form_with model: [@organization, Document.new], multipart: true, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :file, "ملف المعرفة (.xlsx)", class: "mb-1 block text-sm font-medium" %>
+        <%= f.file_field :file, accept: ".xlsx", required: true, class: "input" %>
+      </div>
+      <div class="flex gap-2">
+        <%= f.submit "رفع واستيراد", class: "btn-primary" %>
+        <%= link_to "المستندات السابقة", organization_documents_path(@organization), class: "btn-ghost" %>
+      </div>
+    <% end %>
+  </section>
+</div>

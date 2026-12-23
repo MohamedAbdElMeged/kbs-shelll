@@ -1,0 +1,22 @@
+<%# locals: fact, organization %>
+<% facts = organization.facts %>
+<%= form_with(model: (fact.persisted? ? fact : [organization, fact]), class: "card space-y-4") do |form| %>
+  <%= render "shared/form_errors", record: fact %>
+  <datalist id="subjects"><% facts.map(&:subject).uniq.each do |v| %><option value="<%= v %>"><% end %></datalist>
+  <datalist id="objects"><% (facts.map(&:object) + facts.map(&:subject)).uniq.each do |v| %><option value="<%= v %>"><% end %></datalist>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div><%= form.label :subject %><%= form.text_field :subject, list: "subjects", placeholder: "شركة", autofocus: true %></div>
+    <div><%= form.label :relation %><%= form.text_field :relation, class: "ltr font-mono" %></div>
+    <div><%= form.label :object %><%= form.text_field :object, list: "objects", placeholder: "ربحية" %></div>
+  </div>
+  <p class="text-xs text-slate-500">مثال: (شركة، is_a، ربحية) تعني أن «شركة» نوع من «ربحية». يدعم المحرك الوراثة: إذا كانت «ربحية» نوعاً من «منشأة» فالشركة منشأة أيضاً.</p>
+  <div>
+    <%= form.label :status %>
+    <%= form.select :status, status_options %>
+    <p class="mt-1 text-xs text-slate-500">لا يستخدم المحرك إلا الحقائق المعتمدة.</p>
+  </div>
+  <div class="flex gap-3 border-t border-slate-100 pt-4">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "إلغاء", organization, class: "btn-ghost" %>
+  </div>
+<% end %>

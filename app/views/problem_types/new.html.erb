@@ -1,0 +1,3 @@
+<% content_for :title, "نوع مشكلة جديد" %>
+<%= render "shared/crumbs", items: [["قاعدة المعرفة", organizations_path], [@organization.name, organization_path(@organization)], ["نوع مشكلة جديد", nil]] %>
+<div class="mx-auto max-w-2xl"><h1 class="mb-6">نوع مشكلة جديد</h1><%= render "form", problem_type: @problem_type, organization: @organization %></div>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8">
+    <title><%= content_for(:title) || "نظام الخبير" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Kbs Shell">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <% nav_items = [
+       ["استشارة جديدة", new_consultation_path, controller_name == "consultations" && action_name.in?(%w[new create])],
+       ["سجل الاستشارات", consultations_path, controller_name == "consultations" && action_name.in?(%w[index show update])],
+       ["التحقق", validations_path, controller_name == "validations"],
+       ["قاعدة المعرفة", organizations_path, controller_name.in?(%w[organizations problem_types fields rules facts])]
+     ] %>
+  <body class="min-h-screen">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
+        <%= link_to root_path, class: "flex items-center gap-2 font-bold text-accent-800" do %>
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-700 text-sm text-white">ن</span>
+          <span>نظام الخبير</span>
+        <% end %>
+        <nav class="flex flex-wrap gap-1 text-sm">
+          <% nav_items.each do |label, path, active| %>
+            <%= link_to label, path, "aria-current": (active ? "page" : nil),
+                  class: "rounded-md px-3 py-1.5 font-medium transition-colors #{active ? 'bg-accent-100 text-accent-800' : 'text-slate-600 hover:bg-slate-100'}" %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-6 py-8">
+      <% if notice %><p class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-800"><%= notice %></p><% end %>
+      <% if alert %><p class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

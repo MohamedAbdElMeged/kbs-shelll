@@ -1,0 +1,9 @@
+<%= form_with(model: (problem_type.persisted? ? problem_type : [organization, problem_type]), class: "card space-y-4") do |form| %>
+  <%= render "shared/form_errors", record: problem_type %>
+  <div><%= form.label :name %><%= form.text_field :name, autofocus: true %></div>
+  <div><%= form.label :description %><%= form.textarea :description, rows: 4 %></div>
+  <div class="flex gap-3 border-t border-slate-100 pt-4">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "إلغاء", (problem_type.persisted? ? problem_type : organization), class: "btn-ghost" %>
+  </div>
+<% end %>

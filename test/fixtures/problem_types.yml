@@ -1,0 +1,4 @@
+printer:
+  organization: acme
+  name: Printer problems
+  description: Test problem type

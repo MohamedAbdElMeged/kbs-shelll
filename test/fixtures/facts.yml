@@ -1,0 +1,14 @@
+laser:
+  organization: acme
+  subject: laser
+  relation: is_a
+  object: printer
+  source: manual
+  status: approved
+draft_fact:
+  organization: acme
+  subject: inkjet
+  relation: is_a
+  object: printer
+  source: document
+  status: draft

@@ -1,0 +1,40 @@
+<%# locals: field, problem_type %>
+<% used = field.persisted? ? field.rules_using(field.key_was || field.key) : [] %>
+<%= form_with(model: (field.persisted? ? field : [problem_type, field]), class: "card space-y-4", data: { controller: "field-type" }) do |form| %>
+  <%= render "shared/form_errors", record: field %>
+  <% if used.any? %>
+    <div class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      هذا الحقل مستخدم في القواعد: <%= safe_join(used.map { |r| tag.span(r.code, class: "code") }, " ") %>.
+      تغيير المفتاح لن يحدّث هذه القواعد تلقائياً، لذلك راجعها بعد الحفظ.
+    </div>
+  <% end %>
+  <div>
+    <%= form.label :key %>
+    <%= form.text_field :key, class: "ltr font-mono", placeholder: "entity_type", autofocus: true %>
+    <p class="mt-1 text-xs text-slate-500">حروف إنجليزية صغيرة وأرقام و _ فقط. تستخدمه القواعد للإشارة إلى هذا الحقل، ويُرسل في الاستمارة باسم <span class="code">inputs[key]</span>.</p>
+  </div>
+  <div><%= form.label :label %><%= form.text_field :label, placeholder: "نوع المنشأة" %></div>
+  <div>
+    <%= form.label :data_type %>
+    <%= form.select :data_type, data_type_options, {}, data: { field_type_target: "type", action: "change->field-type#toggle" } %>
+  </div>
+  <div data-field-type-target="options">
+    <%= form.label :options %>
+    <%= form.textarea :options, rows: 4, placeholder: "success\nwarning" %>
+    <p class="mt-1 text-xs text-slate-500">خيار واحد في كل سطر.</p>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 !mb-0 font-normal">
+      <%= form.check_box :required, class: "mt-1 !w-auto accent-indigo-700", data: { field_type_target: "required" } %>
+      <span><span class="font-medium">إلزامي</span><span class="block text-xs text-slate-500">يتوقف الاستدلال ويطلب الحقل إن كان فارغاً (قاعدة تحقق).</span></span>
+    </label>
+    <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 !mb-0 font-normal">
+      <%= form.check_box :derived, class: "mt-1 !w-auto accent-indigo-700", data: { field_type_target: "derived", action: "change->field-type#toggle" } %>
+      <span><span class="font-medium">مُستنتَج (Derived)</span><span class="block text-xs text-slate-500">لا يدخله المستخدم، وتعيّنه القواعد بالنتيجة «تعيين قيمة».</span></span>
+    </label>
+  </div>
+  <div class="flex gap-3 border-t border-slate-100 pt-4">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "إلغاء", problem_type, class: "btn-ghost" %>
+  </div>
+<% end %>

@@ -1,0 +1,22 @@
+<%# locals: f (form builder), problem_type %>
+<% groups = field_select_groups(problem_type) %>
+<% key = f.object.field_key %>
+<% if key.present? && groups.values.flatten(1).none? { |o| o[1] == key } %>
+  <% groups = { "غير موجود" => [[ "#{key} (غير موجود)", key, { "data-label" => key } ]] }.merge(groups) %>
+<% end %>
+<% hints = { "in" => "افصل القيم بفاصلة، مثال: success,warning", "not_in" => "افصل القيم بفاصلة", "is_a" => "اسم الفئة كما في الحقائق، مثال: ربحية" } %>
+<div data-nested-row data-condition-row data-persisted="<%= f.object.persisted? %>" data-controller="condition-row"
+     data-condition-row-hints-value="<%= hints.to_json %>"
+     class="rounded-lg border p-3 <%= f.object.errors.any? ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white' %>">
+  <%= f.hidden_field :_destroy %>
+  <div class="grid items-start gap-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto]">
+    <%= f.select :field_key, grouped_options_for_select(groups, key), { include_blank: "اختر الحقل" } %>
+    <%= f.select :operator, options_for_select(operator_options, f.object.operator || "eq"), {}, data: { condition_row_target: "operator", action: "change->condition-row#toggle" } %>
+    <div data-condition-row-target="valueWrap">
+      <%= f.text_field :value, list: "kb-terms", placeholder: "القيمة", data: { condition_row_target: "value" } %>
+    </div>
+    <button type="button" class="btn-danger" data-action="nested-form#remove" aria-label="حذف الشرط">حذف</button>
+  </div>
+  <p class="mt-1 text-xs text-slate-500" data-condition-row-target="hint"></p>
+  <% if f.object.errors.any? %><p class="mt-1 text-sm text-red-700"><%= f.object.errors.full_messages.to_sentence(two_words_connector: "، ", last_word_connector: "، ") %></p><% end %>
+</div>
